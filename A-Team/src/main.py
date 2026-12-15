@@ -34,7 +34,8 @@ claw_closed_angle = 0 # This does not need to be 0
 claw_open_angle = 40
 current_claw_angle = 0
 
-isClosed = False
+isClosed = True
+currentlyPressingCloseButton = controller.buttonB.pressing()
 motorPos = 0
 crane_claw.set_position(0, DEGREES) # Sets internal encoder position
 
@@ -43,33 +44,23 @@ crane_lift.set_position(0, DEGREES) # Sets internal encoder position
 
 def claw_function():
     # this should toggle open and closed by pressing the B button
-    current_claw_angle = 0 # This line prevents a weird error, will eventually remove once source of error is identified
-
-    if controller.buttonB.pressing():
-        current_claw_angle = claw_open_angle
-        brain.screen.print("open")
-        isClosed = False
-    elif controller.buttonY.pressing():
-        current_claw_angle = claw_closed_angle
-        brain.screen.print("closed")
-        isClosed = False
-
+    if (controller.buttonB.pressing() and not currentlyPressingCloseButton):
+        if isClosed:
+            current_claw_angle = claw_open_angle
+            brain.screen.print("open")
+            isClosed = False
+        elif not isClosed:
+            current_claw_angle = claw_closed_angle
+            brain.screen.print("closed")
+            isClosed = True
+    
+    currentlyPressingCloseButton = controller.buttonB.pressing()
     crane_claw.spin_to_position(current_claw_angle, DEGREES)
 
 
 
 def crane_lift_function():
-    """if controller.buttonR2.pressing():
-        print("Pressing R2")
-        crane_lift.spin_for(FORWARD, 1, DEGREES,wait=False)
-    else:
-        if crane_lift.is_spinning():
-            crane_lift.stop()"""
-    
-    if(controller.buttonR2.pressing()):
-        current_crane_position += CRANE_SPEED
-    
-    crane_lift.spin_to_position(current_crane_position, DEGREES)
+    pass
 
 
 while True:
@@ -87,10 +78,9 @@ while True:
     front_right.spin(FORWARD, right_side_speed, RPM)
     back_right.spin(FORWARD, right_side_speed, RPM)
     
-    claw_function()
+    #claw_function()
     
     # Crane - to be separated into function
-    # R1 and R2 control crane
     if(controller.buttonR1.pressing()):
         crane_lift.spin(FORWARD, CRANE_SPEED, RPM)
         current_crane_position = crane_lift.position(DEGREES)
@@ -100,3 +90,17 @@ while True:
     else:
         crane_lift.stop()
         crane_lift.spin_to_position(current_crane_position, DEGREES, 100, RPM)
+
+    # Claw
+    if (controller.buttonB.pressing() and not currentlyPressingCloseButton):
+        if isClosed:
+            current_claw_angle = claw_open_angle
+            brain.screen.print("open")
+            isClosed = False
+        elif not isClosed:
+            current_claw_angle = claw_closed_angle
+            brain.screen.print("closed")
+            isClosed = True
+    
+    currentlyPressingCloseButton = controller.buttonB.pressing()
+    crane_claw.spin_to_position(current_claw_angle, DEGREES)
