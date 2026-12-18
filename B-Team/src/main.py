@@ -47,13 +47,13 @@ def moveLift(): # In theory R1 raises the lift and L1 lowers it, but it's too he
     liftMotorLeft.spin_to_position((-1 * liftGoTo), DEGREES, 100, wait=False)
     brain.screen.print(liftGoTo)
 
-def findClawPosition():
+def findClawPosition(): # Just using this to make moveClaw() more compact
     if clawClosed:
         return 30
     else:
         return 90
 
-def moveClaw():
+def moveClaw(): # Moves the claw based on what position it should be in
     if controller.buttonL2.pressing():
         clawClosed = not clawClosed
     clawMotor.spin_to_position(findClawPosition(), DEGREES, 100, PERCENT, wait=False))
